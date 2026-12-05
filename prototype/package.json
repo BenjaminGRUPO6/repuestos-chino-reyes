@@ -1,0 +1,11 @@
+{
+  "name": "repuestos-chino-reyes",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "test": "node --test src/model.test.js"
+  }
+}
