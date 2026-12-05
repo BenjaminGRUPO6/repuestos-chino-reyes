@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {physicalSale,onlineSale,appendSale,metrics,periodSales,csvReport} from '../src/business.ts';
+const p={id:'x',name:'Filtro',cost:20,available:true,state:'published'};
+const o={id:'o1',status:'review',fee:7,method:'Yape',operation:'123',receipt:'demo',lines:[{id:'x',name:'Filtro',quantity:2,unit:35}]};
+test('venta física registra cantidad y precio histórico',()=>{const s=physicalSale(p,2,35,'Efectivo');assert.equal(metrics([s]).gross,30);assert.equal(s.lines[0].cost,20)});
+test('no vende agotados ni cantidades fraccionarias',()=>{assert.throws(()=>physicalSale({...p,available:false},1,35,'Efectivo'));assert.throws(()=>physicalSale(p,1.5,35,'Efectivo'))});
+test('venta virtual solo desde revisión',()=>{assert.throws(()=>onlineSale({...o,status:'requested'},[p]));const s=onlineSale(o,[p]);assert.equal(s.id,'order:o1');assert.equal(metrics([s]).gross,30);assert.equal(metrics([s]).delivery,7)});
+test('no duplica venta virtual',()=>{const s=onlineSale(o,[p]);assert.throws(()=>appendSale([s],s))});
+test('costo desconocido no se convierte en ganancia',()=>assert.equal(metrics([onlineSale(o,[])]).gross,null));
+test('reporte diario usa hora Perú',()=>{const now=Date.parse('2026-12-05T06:00:00Z');const a=physicalSale(p,1,35,'Efectivo','',Date.parse('2026-12-05T04:59:00Z'));const b=physicalSale(p,1,35,'Efectivo','',Date.parse('2026-12-05T05:01:00Z'));assert.deepEqual(periodSales([a,b],'day',now),[b])});
+test('exportación protege fórmulas y conserva totales',()=>{const s=physicalSale({...p,name:'=1+1'},2,35,'Efectivo');const csv=csvReport([s]);assert.ok(csv.includes("'=1+1"));assert.ok(csv.includes('"70"'))});
