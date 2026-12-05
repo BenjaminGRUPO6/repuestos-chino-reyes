@@ -37,3 +37,11 @@ Base: Alpha 4, commit `5acdaa4163877f9b5b68c59639872bf67b01c6d3`. Aplicar solo l
 - React Router, XLSX nativo, modularización completa, logotipo aprobado, pruebas de navegador, API, autenticación real/2FA y alojamiento comercial pendientes. No publicar esta demo con información real.
 
 Validar con `npm.cmd install --package-lock-only --ignore-scripts`, `npm.cmd ci` si faltan dependencias, `npm.cmd test`, `npm.cmd run build`, `npm.cmd run preview`. Revisar toda la regresión Alpha 1–4 y los nuevos filtros, galería, navegación por teclado, modo oscuro, móvil y manifest. Probar PWA en preview, no en dev. La compilación integral no se pudo completar en el entorno de generación porque no están instaladas las dependencias.
+
+## 0.2.0-beta.2 — cierre incremental
+Base: commit 1c27962 (Beta 1). No nuevas dependencias. Ejecutar `npm install --package-lock-only --ignore-scripts`, `npm test` y `npm run build`. Esperadas 30 pruebas. Mantener el workflow multiplataforma existente.
+- Exportación XLSX real en ventas y reportes, además del CSV; conserva filtros, importes numéricos, costos desconocidos vacíos y delivery una sola vez por venta. Datos de texto no se convierten en fórmulas.
+- Rutas hash de catálogo, favoritos, pedidos y administración; conserva enlaces anteriores. No usa React Router todavía. Probar navegación Atrás/Adelante, cierres de diálogos y recarga.
+- Actualización de caché offline PWA; no añade transacciones offline.
+- No apto para producción. La autenticación, autorización, almacenamiento y ventas siguen simulados en navegador. API real, modularización completa, pruebas E2E y actualización de las acciones GitHub pendientes.
+- Pruebas unitarias ejecutadas: 30/30. XLSX abierto programáticamente con openpyxl. Compilación integral pendiente del entorno con dependencias y CI; no introducir datos reales.

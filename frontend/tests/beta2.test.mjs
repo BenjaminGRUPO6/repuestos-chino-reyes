@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {workbook,saleRows} from '../src/workbook.ts';import {parseRoute} from '../src/routes.ts';
+test('rutas conservan enlaces previos',()=>{assert.equal(parseRoute('#/admin'),'admin');assert.equal(parseRoute('#catalogo'),'catalog');assert.equal(parseRoute('#/favoritos'),'favorites');assert.equal(parseRoute('#/pedidos'),'orders');assert.equal(parseRoute('#unknown'),'home')});
+const sale={id:'1',source:'online',date:0,method:'Yape',deliveryFee:7,lines:[{id:'a',name:'=1+1 & <test>',quantity:2,unit:35,cost:20},{id:'b',name:'B',quantity:1,unit:12,cost:null}]};
+test('filas preservan costos desconocidos y delivery único',()=>{const rows=saleRows([sale]);assert.equal(rows[1][9],30);assert.equal(rows[1][10],7);assert.equal(rows[2][9],null);assert.equal(rows[2][10],0)});
+test('XLSX contiene texto escapado, números y no fórmulas',()=>{const data=workbook(saleRows([sale]));assert.equal(new DataView(data.buffer).getUint32(0,true),0x04034b50);const s=new TextDecoder().decode(data);assert.ok(s.includes('=1+1 &amp; &lt;test&gt;'));assert.ok(s.includes('<v>70</v>'));assert.ok(!s.includes('<f>'));assert.ok(s.includes('xl/worksheets/sheet1.xml'))});
+test('XLSX vacío mantiene encabezados',()=>{assert.equal(saleRows([]).length,1);assert.ok(workbook(saleRows([])).length>100)});
