@@ -1,4 +1,4 @@
-name: Pruebas backend FastAPI
+﻿name: Pruebas backend FastAPI
 on:
   push:
     paths: ['backend/**', '.github/workflows/backend.yml']
@@ -18,7 +18,7 @@ jobs:
           POSTGRES_DB: test
         ports: ['5432:5432']
         options: >-
-          --health-cmd 'pg_isready -U test' --health-interval 5s --health-timeout 5s --health-retries 10
+          --health-cmd "pg_isready -U test -d test" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       DATABASE_URL: postgresql+psycopg://test:test-only@localhost:5432/test
       TEST_DATABASE_URL: postgresql+psycopg://test:test-only@localhost:5432/test
@@ -34,3 +34,4 @@ jobs:
       - run: alembic upgrade head
       - run: alembic downgrade base
       - run: python -m pytest -q
+
