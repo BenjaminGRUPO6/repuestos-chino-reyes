@@ -24,3 +24,16 @@ Actualización incremental sobre Alpha 3 (commit c041191). Mantener imágenes, i
 - Estados de pedido: pago verificado, preparación, listo para recojo o enviado, entregado. Envío nacional requiere seguimiento. Duplicidad de operación verificada bloqueada por método.
 - Persistencia local compartida dentro del mismo origen y navegador, no sincronización entre equipos o pestañas en tiempo real. No introducir datos reales; autenticación simulada, sin 2FA ni seguridad de producción.
 - Validación: npm test (22 casos), npm run build, npm run dev. Comprobar venta física con cantidad 2 y precio 40 costo 25 (ingreso 80, ganancia bruta 30), venta virtual al confirmar abono, no duplicación al recargar, estados de entrega, cambio banner y métodos, exportación CSV. La compilación completa no se pudo ejecutar en el entorno de entrega por dependencias NPM ausentes; GitHub Actions y equipo local deberán confirmarla.
+
+## Beta 1 — Experiencia de usuario y PWA inicial
+Base: Alpha 4, commit `5acdaa4163877f9b5b68c59639872bf67b01c6d3`. Aplicar solo los archivos de este ZIP, manteniendo package-lock.json y los datos locales existentes. No restaurar el archivo antiguo Business.tsx: la interfaz comercial se llama BusinessPanel.tsx en Alpha 4 corregido. No hay dependencias nuevas.
+
+- Marca CR provisional en SVG, favicon e iconos PWA, sin aprobación del logotipo oficial.
+- Navegación comercial (anclas y paneles existentes), buscador que ignora tildes y admite varias palabras, filtro disponible, orden por precio efectivo/nombre.
+- Galería de miniaturas, botones anterior/siguiente, carga diferida de imágenes, mejoras CSS en tienda/administración y soporte de movimiento reducido.
+- Gestión inicial del foco y tabulación en paneles laterales, Escape conservado; prueba con teclado y lector de pantalla pendiente.
+- Manifest PWA y service worker en compilación de producción, para localhost/HTTPS; cuando no hay red se muestra una página de aviso. No se almacenan respuestas de API ni datos privados en Cache Storage. No permite comprar ni administrar sin conexión; prueba de instalación en navegador real pendiente.
+- GitHub Actions ejecutará pruebas y compilación en Ubuntu y Windows. 26 casos unitarios de lógica. No hay pruebas E2E automatizadas aún.
+- React Router, XLSX nativo, modularización completa, logotipo aprobado, pruebas de navegador, API, autenticación real/2FA y alojamiento comercial pendientes. No publicar esta demo con información real.
+
+Validar con `npm.cmd install --package-lock-only --ignore-scripts`, `npm.cmd ci` si faltan dependencias, `npm.cmd test`, `npm.cmd run build`, `npm.cmd run preview`. Revisar toda la regresión Alpha 1–4 y los nuevos filtros, galería, navegación por teclado, modo oscuro, móvil y manifest. Probar PWA en preview, no en dev. La compilación integral no se pudo completar en el entorno de generación porque no están instaladas las dependencias.
