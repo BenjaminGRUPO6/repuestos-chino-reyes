@@ -1,4 +1,4 @@
-export interface Product { id:string; name:string; category:string; code:string; price:number; promo:number; available:boolean; image:string; vehicles:string[]; }
+export interface Product { id:string; name:string; category:string; code:string; price:number; promo:number; available:boolean; image:string; vehicles:string[]; photos?:string[]; description?:string; brand?:string; kind?:string; }
 export const products:Product[]=[
 {id:'p1',name:'Filtro de aceite',category:'Filtros',code:'DEMO-F01',price:40,promo:35,available:true,image:'/images/filter.svg',vehicles:['Toyota Corolla 2014–2019']},
 {id:'p2',name:'Aceite de motor 10W-40',category:'Lubricantes',code:'DEMO-L01',price:95,promo:0,available:true,image:'/images/oil.svg',vehicles:['Consultar manual del vehículo']},
