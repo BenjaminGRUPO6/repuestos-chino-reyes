@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {confirmOrder,submitPayment,subtotal,totalDue,effectiveStatus,validAddress} from '../src/commerce.ts';
+const base={id:'x',owner:'demo',created:0,lines:[{id:'a',name:'Filtro',unit:35.1,quantity:3}],delivery:'local',address:{},status:'requested',fee:null};
+test('subtotal exacto en céntimos',()=>assert.equal(subtotal(base),105.3));
+test('no permite pagar antes de confirmación',()=>assert.throws(()=>submitPayment(base,'Yape','123','demo',0)));
+test('delivery cotizado antes del pago',()=>assert.equal(totalDue(confirmOrder(base,8,100)),113.3));
+test('flete nacional no forma parte del cobro',()=>assert.equal(totalDue(confirmOrder({...base,delivery:'national'},9,100)),105.3));
+test('vence 24 horas desde confirmación',()=>assert.equal(effectiveStatus(confirmOrder(base,8,100),86400100),'expired'));
+test('comprobante no confirma pago',()=>assert.equal(submitPayment(confirmOrder(base,8,100),'Plin','123','demo',101).status,'review'));
+test('celular obligatorio y dirección según entrega',()=>{const a={name:'Demo',phone:'999999999',address:'',destination:'',reference:''};assert.equal(validAddress(a,'pickup'),true);assert.equal(validAddress(a,'local'),false);assert.equal(validAddress({...a,phone:''},'pickup'),false)});
+test('rechaza tarifas negativas y pagos vencidos',()=>{assert.throws(()=>confirmOrder(base,-1));assert.throws(()=>submitPayment(confirmOrder(base,0,0),'Yape','1','demo',86400000))});
