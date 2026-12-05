@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {saveItem,publicItem,visible} from '../src/catalog.ts';
+const item={id:'1',name:'Filtro',code:'F1',category:'Filtros',price:40,promo:30,cost:20,photos:['/a.svg'],image:'/a.svg',vehicles:['Toyota Corolla 2018'],location:'A',supplier:'',brand:'Demo',description:'Demo',kind:'Original',state:'draft',available:true,promoStart:'',promoEnd:''};
+const c={items:[],categories:['Filtros'],locations:['A'],suppliers:[],audit:[]};
+test('borradores y archivados fuera del catálogo',()=>{assert.equal(visible(item),false);assert.equal(visible({...item,state:'archived'}),false);assert.equal(visible({...item,state:'published'}),true)});
+test('publicación requiere foto, ubicación y compatibilidad',()=>{for(const v of [{photos:[]},{location:''},{vehicles:[' ']}])assert.throws(()=>saveItem(c,{...item,...v,state:'published'}));});
+test('proyección pública excluye costo, proveedor y ubicación',()=>{const p=publicItem(item);for(const k of ['cost','location','supplier','state'])assert.equal(k in p,false)});
+test('máximo diez fotos',()=>assert.throws(()=>saveItem(c,{...item,photos:Array(11).fill('/a.svg')})));
+test('código único y promoción inferior a precio',()=>{assert.throws(()=>saveItem({...c,items:[item]},{...item,id:'2'}));assert.throws(()=>saveItem(c,{...item,promo:40}));});
+test('promociones por fechas',()=>{const p={...item,promoStart:'2026-12-01T00:00:00Z',promoEnd:'2026-12-10T00:00:00Z'};assert.equal(publicItem(p,Date.parse('2026-11-30')).promo,0);assert.equal(publicItem(p,Date.parse('2026-12-05')).promo,30);assert.equal(publicItem(p,Date.parse('2026-12-11')).promo,0)});
+test('edición y archivado preservan identificador y registran historial',()=>{const a=saveItem(c,item);const b=saveItem(a,{...item,state:'archived'});assert.equal(b.items.length,1);assert.equal(b.items[0].id,item.id);assert.equal(b.audit.length,2);});
